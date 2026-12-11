@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000"><title>وِرْدِي اليومي</title>
+<style>
+:root{--g:#d4af37;--g2:#f0d98a;--bg:#050505;--card:#121212;--mut:#999;--line:#292929}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Tahoma,"Segoe UI",sans-serif}
+main{max-width:520px;margin:auto;padding:18px 16px 105px}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.brand{font-size:28px;color:var(--g);margin:0}.date{color:var(--mut);font-size:13px;margin-top:5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0}.gold{border-color:#66521b;background:linear-gradient(140deg,#211b0b,#111)}
+h2{font-size:22px;margin:16px 0 8px}.mut{color:var(--mut);font-size:13px}.progress{height:9px;background:#292929;border-radius:9px;overflow:hidden;margin:12px 0}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g),var(--g2))}
+.flex{display:flex;align-items:center;justify-content:space-between;gap:10px}.item{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item .label{flex:1}.check{width:27px;height:27px;border:1px solid #555;border-radius:50%;background:#171717;color:#000}.check.done{background:var(--g);border-color:var(--g)}button{font:inherit;cursor:pointer;border:0}.btn{background:linear-gradient(135deg,var(--g2),var(--g));color:#000;font-weight:bold;padding:10px 15px;border-radius:18px}.btn2{background:#222;color:var(--g);border:1px solid #55451b;padding:8px 13px;border-radius:16px}.tabs{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(490px,calc(100% - 24px));display:flex;justify-content:space-around;background:#1b1b1bed;border:1px solid #333;border-radius:25px;padding:8px;backdrop-filter:blur(12px)}.tabs button{background:none;color:#aaa;padding:8px 12px;border-radius:15px;font-size:13px}.tabs button.active{background:#333;color:var(--g)}.page{display:none}.page.active{display:block}.big{font-size:35px;color:var(--g);font-weight:bold}.entry{display:flex;gap:8px;margin-top:10px}.entry input{min-width:0;flex:1;background:#222;color:white;border:1px solid #333;border-radius:12px;padding:11px;font:inherit}.tiny{font-size:12px;color:var(--mut)}.ztext{line-height:2;color:var(--g);text-align:center;font-size:20px}.center{text-align:center}.counter{font-size:65px;font-weight:bold;margin:12px}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.daybox{background:#202020;border-radius:8px;padding:8px 2px;text-align:center;font-size:11px}.daybox b{display:block;color:var(--g);font-size:15px;margin-top:4px}
+</style></head><body><main>
+<header class="head"><div><h1 class="brand">وِرْدِي</h1><div class="date" id="date"></div></div><span class="tiny">☆ <b id="streak">0</b> يوم مكتمل</span></header>
+<section id="home" class="page active">
+<div class="card gold"><div class="flex"><b>إنجاز اليوم</b><span id="percent" class="big">0%</span></div><div class="progress"><i id="bar"></i></div><div class="mut" id="summary">ابدأ يومك بالنية الطيبة 🌿</div></div>
+<h2>صلوات اليوم</h2><div class="card" id="prayers"></div>
+<div class="flex"><h2>أذكار مختصرة</h2><span class="mut">علّم ما أتممت</span></div><div class="card" id="azkar"></div>
+</section>
+<section id="tasbih" class="page"><h2>عداد التسبيح</h2><div class="card center"><div class="ztext" id="phrase">سبحان الله وبحمده</div><div class="counter" id="count">0</div><button class="btn" style="width:170px;height:170px;border-radius:50%;font-size:26px" onclick="increment()">+ تسبيح</button><p><button class="btn2" onclick="resetCount()">إعادة العداد</button></p><div class="tiny">عداد مستقل لليوم</div></div></section>
+<section id="awrad" class="page"><div class="flex"><h2>أورادي</h2><button class="btn" onclick="addWird()">+ ورد</button></div><p class="mut">أضف وردك وحدد العدد، ويتجدد التقدم يوميًا.</p><div id="wirds"></div></section>
+<section id="stats" class="page"><h2>ملخص الأسبوع</h2><div class="card"><div class="flex"><span>متوسط إنجاز الأيام السبعة</span><b class="big" id="avg">0%</b></div><div class="days" id="week"></div></div><div class="card"><div class="flex"><span>صلوات أُنجزت اليوم</span><b id="statPrayer">0 / 5</b></div><div class="flex"><span>أذكار أُنجزت اليوم</span><b id="statAzkar">0</b></div></div></section>
+</main>
+<nav class="tabs"><button class="active" onclick="show('home',this)">⌂ اليوم</button><button onclick="show('tasbih',this)">◉ التسبيح</button><button onclick="show('awrad',this)">✓ أورادي</button><button onclick="show('stats',this)">▥ إحصائيات</button></nav>
+<script>
+const prayers=['الفجر','الظهر','العصر','المغرب','العشاء'];
+const azkar=['أذكار الصباح','أذكار المساء','أذكار النوم','آية الكرسي','الصلاة على النبي ﷺ'];
+const storage='wirdi_simple_v1';let data=JSON.parse(localStorage.getItem(storage)||'{}');data.days=data.days||{};data.wirds=data.wirds||[{name:'استغفار',target:100},{name:'سبحان الله وبحمده',target:100}];
+function dateKey(d=new Date()){return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`}
+function today(){let k=dateKey();return data.days[k]||(data.days[k]={p:[],a:[],c:0,w:{}})}
+function persist(){localStorage.setItem(storage,JSON.stringify(data));render()}
+function show(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
+function toggle(type,i){let d=today(),arr=d[type];arr.includes(i)?arr.splice(arr.indexOf(i),1):arr.push(i);persist()}
+function increment(){today().c++;persist()}function resetCount(){if(confirm('إعادة العداد إلى صفر؟')){today().c=0;persist()}}
+function addWird(){let name=prompt('اسم الورد');if(!name)return;let target=parseInt(prompt('العدد المستهدف يوميًا','100'),10);if(!target||target<1)return;data.wirds.push({name,target});persist()}
+function changeW(i,n){let d=today(),id='w'+i;d.w[id]=Math.max(0,(d.w[id]||0)+n);persist()}
+function render(){
+ let d=today(),total=prayers.length+azkar.length+data.wirds.length,done=d.p.length+d.a.length+data.wirds.filter((w,i)=>(d.w['w'+i]||0)>=w.target).length,pct=Math.round(done/Math.max(1,total)*100);
+ document.getElementById('percent').textContent=pct+'%';document.getElementById('bar').style.width=pct+'%';document.getElementById('summary').textContent=`أنجزت ${done} من ${total} مهام اليوم.`;
+ document.getElementById('prayers').innerHTML=prayers.map((x,i)=>`<div class="item"><button class="check ${d.p.includes(i)?'done':''}" onclick="toggle('p',${i})">${d.p.includes(i)?'✓':''}</button><span class="label">${x}</span><span class="tiny">${d.p.includes(i)?'تمت':'لم تتم'}</span></div>`).join('');
+ document.getElementById('azkar').innerHTML=azkar.map((x,i)=>`<div class="item"><button class="check ${d.a.includes(i)?'done':''}" onclick="toggle('a',${i})">${d.a.includes(i)?'✓':''}</button><span class="label">${x}</span></div>`).join('');
+ document.getElementById('count').textContent=(d.c||0).toLocaleString('ar-EG');
+ document.getElementById('wirds').innerHTML=data.wirds.map((w,i)=>{let c=d.w['w'+i]||0;return `<div class="card"><b>${escapeHtml(w.name)}</b><div class="progress"><i style="width:${Math.min(100,c/w.target*100)}%"></i></div><div class="flex"><span>${c} / ${w.target}</span><button class="btn2" onclick="changeW(${i},1)">+1</button><button class="btn2" onclick="changeW(${i},10)">+10</button><button class="btn2" onclick="changeW(${i},-1)">−1</button></div></div>`}).join('');
+ let vals=[],labels=[];for(let i=6;i>=0;i--){let dt=new Date();dt.setDate(dt.getDate()-i);let day=data.days[dateKey(dt)];let v=day?Math.round((day.p.length+day.a.length+data.wirds.filter((w,j)=>(day.w['w'+j]||0)>=w.target).length)/Math.max(1,total)*100):0;vals.push(v);labels.push(dt.toLocaleDateString('ar-EG',{weekday:'short'}))}
+ document.getElementById('avg').textContent=Math.round(vals.reduce((a,b)=>a+b,0)/7)+'%';document.getElementById('week').innerHTML=vals.map((v,i)=>`<div class="daybox">${labels[i]}<b>${v}%</b></div>`).join('');
+ document.getElementById('statPrayer').textContent=d.p.length+' / 5';document.getElementById('statAzkar').textContent=d.a.length+' / '+azkar.length;
+ let streak=0;for(let i=0;i<365;i++){let dt=new Date();dt.setDate(dt.getDate()-i);let dd=data.days[dateKey(dt)];if(dd&&dd.p.length===5&&dd.a.length===azkar.length)streak++;else break}document.getElementById('streak').textContent=streak;
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('date').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});render();
+</script></body></html>
